@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  Alert, Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View,
+} from 'react-native';
 import FormField from './FormField';
 import ChipGroup from './ChipGroup';
 import PhotoCapture from './PhotoCapture';
@@ -35,11 +37,30 @@ export default function VisitorForm({
   const [photoUri, setPhotoUri] = useState<string | null>(initialPhotoUri);
   const [errors, setErrors] = useState<FormErrors>({});
   const [saving, setSaving] = useState(false);
+  const [keyboardHeight, setKeyboardHeight] = useState(0);
 
   const scrollRef = useRef<ScrollView>(null);
   const submittingRef = useRef(false);   // synchronous guard: state updates are async, so fast double taps could slip through
   const mountedRef = useRef(true);
+  const notesFocusedRef = useRef(false);
   useEffect(() => () => { mountedRef.current = false; }, []);
+
+  // Android: add space equal to the keyboard height so the notes field can scroll above it.
+  // (iOS is handled by KeyboardAvoidingView.)
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const showSub = Keyboard.addListener('keyboardDidShow', e => {
+      setKeyboardHeight(e.endCoordinates.height);
+      if (notesFocusedRef.current) {
+        setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 100);
+      }
+    });
+    const hideSub = Keyboard.addListener('keyboardDidHide', () => setKeyboardHeight(0));
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
 
   // Used to detect unsaved changes
   const snapshot = () =>
@@ -96,7 +117,7 @@ export default function VisitorForm({
     <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView
         ref={scrollRef}
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, { paddingBottom: 40 + keyboardHeight }]}
         keyboardShouldPersistTaps="handled">
         {hasErrors && <Text style={styles.banner}>Please fix the highlighted fields.</Text>}
 
@@ -158,6 +179,11 @@ export default function VisitorForm({
         <FormField
           label="Additional notes" value={notes} onChangeText={setNotes}
           multiline maxLength={500} style={styles.notes}
+          onFocus={() => {
+            notesFocusedRef.current = true;
+            setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 150);
+          }}
+          onBlur={() => { notesFocusedRef.current = false; }}
         />
 
         <View style={styles.actions}>
