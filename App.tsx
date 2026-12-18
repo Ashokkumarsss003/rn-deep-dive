@@ -1,55 +1,41 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, StatusBar, StyleSheet, Text, View } from 'react-native';
-import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { getDb } from './src/db/database';
-import { AuthProvider } from './src/context/AuthContext';
-import AppNavigator from './src/navigation/AppNavigator';
-import PrimaryButton from './src/components/PrimaryButton';
-import { COLORS } from './src/utils/constants';
+import { StatusBar, StyleSheet, Text, View } from 'react-native'
+import React from 'react'
+import { SafeAreaView } from 'react-native-safe-area-context'
+import { ThemeProvider, useThemeContext } from './src/utils/ThemeContext'
+import { LoginProvider, useLoginContext } from './src/utils/LoginContaxt'
+import Login from './src/screens/Login'
+import Home from './src/screens/Home'
+import { GoogleSignin } from '@react-native-google-signin/google-signin'
 
-type DbState = 'loading' | 'ready' | 'error';
+GoogleSignin.configure({
+    webClientId: '978189973519-cuf62ruiqs86h0t97tn5ai5aauepo4tm.apps.googleusercontent.com',
+});
 
-export default function App() {
-  const [dbState, setDbState] = useState<DbState>('loading');
-
-  const initDb = useCallback(async () => {
-    setDbState('loading');
-    try {
-      await getDb(); // opens the DB and runs pending migrations
-      setDbState('ready');
-    } catch (e) {
-      console.error('Database initialisation failed', e);
-      setDbState('error');
-    }
-  }, []);
-
-  useEffect(() => { initDb(); }, [initDb]);
-
-  return (
-    <SafeAreaProvider>
-      <StatusBar barStyle="dark-content" />
-      {dbState === 'loading' && (
-        <View style={styles.center}><ActivityIndicator size="large" color={COLORS.primary} /></View>
-      )}
-      {dbState === 'error' && (
-        <View style={styles.center}>
-          <Text style={styles.title}>Could not open the local database</Text>
-          <Text style={styles.msg}>Please try again. If the problem continues, restart the app.</Text>
-          <PrimaryButton title="Retry" onPress={initDb} style={styles.btn} />
-        </View>
-      )}
-      {dbState === 'ready' && (
-        <AuthProvider>
-          <AppNavigator />
-        </AuthProvider>
-      )}
-    </SafeAreaProvider>
-  );
+const App = () => {
+    return (
+        <ThemeProvider>
+            <LoginProvider>
+                <Main />
+            </LoginProvider>
+        </ThemeProvider>
+    )
 }
 
-const styles = StyleSheet.create({
-  center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: COLORS.background },
-  title: { fontSize: 18, fontWeight: '700', color: COLORS.text, textAlign: 'center' },
-  msg: { marginTop: 8, color: COLORS.muted, textAlign: 'center' },
-  btn: { marginTop: 20, alignSelf: 'stretch' },
-});
+export default App
+
+const styles = StyleSheet.create({})
+
+const Main = () => {
+    const { colors, isDarkMode } = useThemeContext();
+    const { isLogin, loginUserData } = useLoginContext();
+
+    return (
+        <SafeAreaView style={{ flex: 1, backgroundColor: colors.pageBgColor }}>
+            <StatusBar animated barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
+            {!(isLogin && loginUserData) ?
+                <Login /> :
+                <Home />
+            }
+        </SafeAreaView>
+    )
+}
