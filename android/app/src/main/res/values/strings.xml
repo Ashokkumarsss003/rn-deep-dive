@@ -1,3 +1,5 @@
 <resources>
     <string name="app_name">NativeModulePro2</string>
+    <string name="StallionProjectId">6b2691f2f39f0697ad1c47e6</string>
+    <string name="StallionAppToken">spb_ap_mHgkB6YNclPVc4DiNvCoESmqlXSplwI4KjToj7RGHw</string>
 </resources>

@@ -1,45 +1,45 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
+import { StatusBar, StyleSheet, Text, View } from 'react-native'
+import React, { useMemo } from 'react'
+import { withStallion } from 'react-native-stallion';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import Login from './src/screens/Login';
+import { LoginProvider, useLoginContext } from './src/utils/LoginContext';
+import Home from './src/screens/Home';
+import { ThemeProvider, useThemeContext } from './src/utils/ThemeContext';
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
 
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
-
-  return (
-    <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
-    </SafeAreaProvider>
-  );
+const App = () => {
+    return (
+        <ThemeProvider>
+            <LoginProvider>
+                <Main />
+            </LoginProvider>
+        </ThemeProvider>
+    )
 }
 
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
+const Main = () => {
+    const { isAuthorizeUser } = useLoginContext()
+    const { colors, isDarkMode } = useThemeContext()
+    const showScreen = useMemo(() => {
+        switch (isAuthorizeUser) {
+            case null:
+                return <Login />
+            default:
+                return <Home />
+        }
+    }, [isAuthorizeUser])
 
-  return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
-  );
+    return (
+        <SafeAreaProvider>
+            <StatusBar animated barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
+            <SafeAreaView style={{ flex: 1, backgroundColor: colors.pageBgColor, paddingHorizontal: 10 }}>
+                {showScreen}
+            </SafeAreaView>
+        </SafeAreaProvider>
+    )
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
+export default withStallion(App)
 
-export default App;
+const styles = StyleSheet.create({})
