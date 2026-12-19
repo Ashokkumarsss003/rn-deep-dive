@@ -9,6 +9,7 @@ interface LoginUserData {
 }
 interface LoginContextType {
     isLogin: boolean;
+    isLoading: boolean;
     loginUserData: LoginUserData | null;
     logoutHandler: () => void;
     loginHandler: () => void;
@@ -21,7 +22,8 @@ const LoginContext = createContext<LoginContextType | undefined>(undefined)
 export const LoginProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
     const [isLogin, setIsLogin] = useState<boolean>(false);
     const [loginUserData, setLoginUserData] = useState<LoginUserData | null>(null);
-    
+    const [isLoading, setIsLoading] = useState(true)
+
     const loginHandler = useCallback(async () => {
         try {
             await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
@@ -52,8 +54,12 @@ export const LoginProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
 
     useEffect(() => {
+        console.log("fetch userSaved data useErrect!")
+
+        let timerRef = null;
         const auth = getAuth();
         const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+            setIsLoading(true)
             console.log("currentUser", currentUser)
             if (currentUser === null) {
                 updateLoginUserDataHandler(null)
@@ -65,13 +71,19 @@ export const LoginProvider: React.FC<{ children: React.ReactNode }> = ({ childre
                     phoneNumber: currentUser?.phoneNumber ?? "",
                 })
             }
+            timerRef = setTimeout(() => {
+                setIsLoading(false)
+            }, 2000)
         });
-        return unsubscribe;
+        return () => {
+            unsubscribe;
+            clearTimeout(timerRef!)
+        }
     }, []);
 
     const values = useMemo(() => {
-        return { isLogin, loginUserData, loginHandler, logoutHandler, updateLoginUserDataHandler }
-    }, [isLogin, loginUserData, loginHandler, logoutHandler, updateLoginUserDataHandler]);
+        return { isLogin, isLoading, loginUserData, loginHandler, logoutHandler, updateLoginUserDataHandler }
+    }, [isLogin, isLoading, loginUserData, loginHandler, logoutHandler, updateLoginUserDataHandler]);
     return (
         <LoginContext.Provider value={values}>
             {children}

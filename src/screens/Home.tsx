@@ -9,7 +9,7 @@ const Home = () => {
     const { loginUserData, logoutHandler } = useLoginContext();
     return (
         <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-            <Text style={{ color: colors.pageTextColor, fontSize: 18 }}>Home {loginUserData?.name}!</Text>
+            <Text style={{ color: colors.pageTextColor, fontSize: 18 }}>Home {loginUserData?.displayName}!</Text>
             <Text style={{ color: colors.pageTextColor, fontSize: 18 }}>Email: {loginUserData?.email}!</Text>
             {
                 loginUserData?.photoURL &&

@@ -21,7 +21,8 @@ const CustomBtn = (probs: CustomBtnType) => {
                 justifyContent: "center",
                 opacity: 0.5,
                 paddingVertical: 10,
-                paddingHorizontal: 10
+                paddingHorizontal: 10,
+                marginTop: 20,
             }, probs.btnStyle]}
             onPress={probs.onPress}
         >
