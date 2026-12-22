@@ -12,6 +12,7 @@ const Home = () => {
 
     return (
         <View style={styles.container}>
+            <Text style={[styles.infoText, { color: colors.pageTextColor }]}>Hello this is a new build code reflected in your device</Text>
             <View style={{ gap: 6 }}>
                 <Text style={[styles.infoText, { color: colors.pageTextColor }]}>User Name: {isAuthorizeUser?.userName!}</Text>
                 <Text style={[styles.infoText, { color: colors.pageTextColor }]}>User Email Address: {isAuthorizeUser?.email}</Text>
