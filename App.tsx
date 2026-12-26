@@ -1,45 +1,49 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
+import { ActivityIndicator, Text, View } from 'react-native'
+import React, { useEffect, useState } from 'react'
+import { initDatabase } from './src/database'
+import { LoginProvider } from './src/context/LoginContext'
+import { ThemeProvider, useThemeContext } from './src/context/ThemeContaxt'
+import AppNavigator from './src/navigation'
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
-
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
-
-  return (
-    <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
-    </SafeAreaProvider>
-  );
+const App = () => {
+    return (
+        <LoginProvider>
+            <ThemeProvider>
+                <Main />
+            </ThemeProvider>
+        </LoginProvider>
+    )
 }
 
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
+export default App
 
-  return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
-  );
+const Main = () => {
+    const [isReady, setIsReady] = useState(false);
+    const { colors } = useThemeContext()
+    useEffect(() => {
+        const initialize = async () => {
+            try {
+                await initDatabase()
+                setIsReady(true);
+            } catch (error) {
+                console.error("Database initialization failed:", error)
+            }
+        };
+        initialize()
+    }, [])
+
+    if (!isReady) {
+        return (
+            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+                <ActivityIndicator size="large" />
+            </View>
+        )
+    }
+
+    return (
+        <SafeAreaView style={{ flex: 1, backgroundColor: colors.pageBgColor }}>
+            <AppNavigator />
+        </SafeAreaView>
+    )
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
-
-export default App;
