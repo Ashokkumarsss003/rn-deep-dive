@@ -1,5 +1,5 @@
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
     ActivityIndicator,
     ScrollView,
@@ -20,11 +20,24 @@ import {
 import { getDataBase } from '../database';
 import { useThemeContext } from '../context/ThemeContaxt';
 import { useLoginContext } from '../context/LoginContext';
+import { useNavigation } from '@react-navigation/native';
+import CustomBtn from '../components/CustomBtn';
 
 type StudentStatus = 'active' | 'inactive';
 
 const StudentProfile = (props: any) => {
     const { id } = props.route.params;
+    const { isLibrerean, logoutHandler } = useLoginContext()
+
+    const navigation = useNavigation();
+    const state = navigation.getState();
+    const currentIndex = state?.index ?? 0;
+    const previousScreen = state?.routes?.[currentIndex - 1];
+
+    const isValidLogout = useMemo(() => {
+        if (isLibrerean) return false;
+        return previousScreen?.name === 'Home';
+    }, [isLibrerean, previousScreen?.name]);
 
     const { colors } = useThemeContext();
     const { role } = useLoginContext();
@@ -347,6 +360,13 @@ const StudentProfile = (props: any) => {
                         </View>
                     </>
                 )}
+
+                {isValidLogout &&
+                    <CustomBtn
+                        title='Logout'
+                        onPress={logoutHandler}
+                    />
+                }
             </ScrollView>
         </Screen>
     );

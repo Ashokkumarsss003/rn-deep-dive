@@ -271,7 +271,7 @@ const StudentAttendanceRecord: React.FC<Props> = ({ route }) => {
                                     }
                                 </Text>
                             </View>
-                        ) : null
+                        ) : <></>
                     }
                     ListEmptyComponent={
                         <View style={styles.emptyContainer}>

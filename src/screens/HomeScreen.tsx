@@ -290,14 +290,6 @@ const HomeScreen = ({ navigation }: any) => {
                         </Text>
                     </View>
                 )}
-                <CustomBtn
-                    title='Delete All Attendance Record'
-                    onPress={deleteAllStudentAttendanceEntery}
-                />
-                <CustomBtn
-                    title='Get All Attendance Record'
-                    onPress={getAllStudentAttendanceRecord}
-                />
             </ScrollView>
         </Screen>
     )

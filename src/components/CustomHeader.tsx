@@ -8,7 +8,7 @@ interface CustomHeaderProps {
 }
 const CustomHeader: React.FC<CustomHeaderProps> = ({ title }) => {
     const navigation = useNavigation()
-    const { isLibrerean, studentInfo } = useLoginContext()
+    const { isLibrerean, studentInfo, logoutHandler } = useLoginContext()
     const canGoBack = useMemo(() => navigation.canGoBack(), [navigation]);
 
     const goBack = useCallback(() => { navigation.canGoBack() && navigation.goBack() }, [navigation])
@@ -41,7 +41,18 @@ const CustomHeader: React.FC<CustomHeaderProps> = ({ title }) => {
                     />
                 </TouchableOpacity>
             }
-        </View>
+            {
+                (isLibrerean && title === "Home") &&
+                <TouchableOpacity
+                    onPress={logoutHandler}
+                >
+                    <Image
+                        source={require("../assets/logoutImage.png")}
+                        style={styles.profileImage}
+                    />
+                </TouchableOpacity>
+            }
+        </View >
     )
 }
 
