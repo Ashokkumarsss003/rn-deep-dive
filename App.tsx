@@ -1,45 +1,30 @@
-/**
- * Sample React Native App
- * https://github.com/facebook/react-native
- *
- * @format
- */
+import { StyleSheet, Text, View } from 'react-native'
+import React from 'react'
+import { LoginProvider } from './src/context/LoginContext'
+import { ThemeProvider, useThemeContext } from './src/context/ThemeContext'
+import { SafeAreaView } from 'react-native-safe-area-context'
+import AppNavigator from './src/navigation'
 
-import { NewAppScreen } from '@react-native/new-app-screen';
-import { StatusBar, StyleSheet, useColorScheme, View } from 'react-native';
-import {
-  SafeAreaProvider,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
-
-function App() {
-  const isDarkMode = useColorScheme() === 'dark';
-
-  return (
-    <SafeAreaProvider>
-      <StatusBar barStyle={isDarkMode ? 'light-content' : 'dark-content'} />
-      <AppContent />
-    </SafeAreaProvider>
-  );
+const App = () => {
+    return (
+        <LoginProvider>
+            <ThemeProvider>
+                <Main />
+            </ThemeProvider>
+        </LoginProvider>
+    )
 }
 
-function AppContent() {
-  const safeAreaInsets = useSafeAreaInsets();
+export default App
 
-  return (
-    <View style={styles.container}>
-      <NewAppScreen
-        templateFileName="App.tsx"
-        safeAreaInsets={safeAreaInsets}
-      />
-    </View>
-  );
+const Main = () => {
+    const { colors } = useThemeContext()
+
+    return (
+        <SafeAreaView style={{ flex: 1, backgroundColor: colors.pageBgColor }}>
+            <AppNavigator />
+        </SafeAreaView>
+    )
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-});
-
-export default App;
+const styles = StyleSheet.create({})
