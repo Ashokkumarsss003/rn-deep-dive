@@ -24,7 +24,7 @@ const CustomTextInput = ({ valueRef, placeholder, secureTextEntry = false, conta
     }, []);
     return (
         <View style={[{ gap: 2, }, containerStyle]}>
-            <Text style={{ color: colors.pageTextColor }}>{placeholder}</Text>
+            {placeholder && <Text style={{ color: colors.pageTextColor }}>{placeholder}</Text>}
             <TextInput
                 placeholder={placeholder}
                 onChangeText={updateRefValue}

@@ -1,10 +1,9 @@
+import { Student } from "../api/type";
+
 export type RootStackParamList = {
     Home: undefined;
 
-    CreateStudent: {
-        studentId?: number;
-        name?: string;
-    } | undefined;
+    CreateStudent: Student | undefined;
 
     Students: undefined;
 };

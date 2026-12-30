@@ -34,8 +34,8 @@ export const manageColor = {
         disabledTextColor: '#777777',
 
         // Buttons
-        buttonBgColor: '#2563EB',
-        buttonTextColor: '#FFFFFF',
+        buttonBgColor: '#1e5adb',
+        buttonTextColor: '#ffffff',
         disabledButtonBgColor: '#555252',
         dangerButtonBgColor: '#991B1B',
 
@@ -106,7 +106,7 @@ export const manageColor = {
         disabledTextColor: '#A3A3A3',
 
         // Buttons
-        buttonBgColor: '#2563EB',
+        buttonBgColor: '#1e5adb',
         buttonTextColor: '#FFFFFF',
         disabledButtonBgColor: '#D1D5DB',
         dangerButtonBgColor: '#DC2626',
