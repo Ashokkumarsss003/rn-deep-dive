@@ -1,6 +1,8 @@
 import { StyleSheet, Text, View } from 'react-native'
-import React from 'react'
+import React, { useEffect } from 'react'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
+import { useLoginContext } from '../context/LoginContext'
+import Screen from '../components/Screen'
 
 
 const Stack = createNativeStackNavigator()
@@ -16,10 +18,19 @@ const AuthStack = () => {
 export default AuthStack
 
 const LoginScreen = () => {
+    const { loginHandler } = useLoginContext()
+
+    useEffect(() => {
+        let intervel = setTimeout(() => {
+            loginHandler()
+        }, 3000)
+
+        return () => clearImmediate(intervel)
+    }, [])
     return (
-        <View>
+        <Screen title='Loginscreen'>
             <Text>Loginscreen</Text>
-        </View>
+        </Screen>
     )
 }
 

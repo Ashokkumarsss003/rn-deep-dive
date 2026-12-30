@@ -1,24 +1,24 @@
 import { StyleSheet, Text, View } from 'react-native'
 import React from 'react'
 import { createNativeStackNavigator } from '@react-navigation/native-stack'
+import HomeScreen from '../screens/HomeScreen';
+import CreateStudent from '../screens/CreateStudent';
+import Students from '../screens/Students';
+import { RootStackParamList } from './types';
 
-const Stack = createNativeStackNavigator();
+const Stack = createNativeStackNavigator<RootStackParamList>();
 const HomeStack = () => {
     return (
-        <Stack.Navigator screenOptions={{ headerShown: false }}>
+        <Stack.Navigator
+            initialRouteName="Home"
+            screenOptions={{ headerShown: false }}
+        >
             <Stack.Screen name='Home' component={HomeScreen} />
+            <Stack.Screen name='CreateStudent' component={CreateStudent} />
+            <Stack.Screen name='Students' component={Students} />
         </Stack.Navigator>
     )
 }
 
 export default HomeStack;
-
-const HomeScreen = () => {
-    return (
-        <View>
-            <Text>HomeScreen</Text>
-        </View>
-    )
-}
-
 const styles = StyleSheet.create({})
