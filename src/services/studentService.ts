@@ -6,14 +6,14 @@ import { CreateStudentPayload, Student } from '../api/type';
 interface ApiResponse<T> {
     "success": true,
     "count": 2,
-    "data": T[]
+    "data": T
 }
 
 const studentService = {
 
     // Get all students
-    getStudents: async (): Promise<ApiResponse<Student>> => {
-        const response = await axiosInstance.get<ApiResponse<Student>>(
+    getStudents: async (): Promise<ApiResponse<Student[]>> => {
+        const response = await axiosInstance.get<ApiResponse<Student[]>>(
             ENDPOINTS.STUDENTS.GET_ALL,
         );
 
@@ -33,12 +33,12 @@ const studentService = {
     createStudent: async (
         payload: CreateStudentPayload,
     ): Promise<Student> => {
-        const response = await axiosInstance.post<Student>(
+        const response = await axiosInstance.post<ApiResponse<Student>>(
             ENDPOINTS.STUDENTS.CREATE,
             payload,
         );
 
-        return response.data;
+        return response.data.data;
     },
 
     uploadBulkStudents: async (students: CreateStudentPayload[]): Promise<number> => {

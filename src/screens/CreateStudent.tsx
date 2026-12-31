@@ -12,17 +12,21 @@ import Screen from '../components/Screen';
 import CustomTextInput from '../components/CustomTextInput';
 import CustomBtn from '../components/CustomBtn';
 
-import type { CreateStudentPayload, Student } from '../api/type';
+import type { CreateStudentPayload } from '../api/type';
 
-import studentService from '../services/studentService';
 import { studentSchema } from '../validations/studentSchema';
+import {
+    insertStudent,
+    updateStudentLocal,
+    type StudentINLocalDB,
+} from '../database/studentTable';
 
 import { printError, printLogs } from '../utils/HealperFunc';
 import { studentDummyData } from '../dummyData/studentsDummyData';
 
 interface Props {
     route: {
-        params?: Student;
+        params?: StudentINLocalDB;
     };
     navigation: {
         goBack: () => void;
@@ -44,7 +48,7 @@ const CreateStudent = ({ route, navigation }: Props) => {
     const [age, setAge] = useState('');
     const [course, setCourse] = useState('');
 
-    // Populate form when editing a student
+    // Populate form when editing
     useEffect(() => {
         if (student) {
             setStudentName(student.name ?? '');
@@ -56,23 +60,22 @@ const CreateStudent = ({ route, navigation }: Props) => {
         }
     }, [student]);
 
-    // Create or Update Student
+    // Save or update student locally
     const handleSubmit = async () => {
         if (loading) return;
 
         Keyboard.dismiss();
 
-        // Get form data
         const formData = {
-            name: studentName,
-            email,
-            phone,
-            father_name: fatherName,
-            age,
-            course,
+            name: studentName.trim(),
+            email: email.trim(),
+            phone: phone.trim(),
+            father_name: fatherName.trim(),
+            age: age.trim(),
+            course: course.trim(),
         };
 
-        // Zod validation
+        // Validate form using Zod
         const validation = studentSchema.safeParse(formData);
 
         if (!validation.success) {
@@ -89,18 +92,13 @@ const CreateStudent = ({ route, navigation }: Props) => {
         try {
             setLoading(true);
 
-            let response: Student;
-
             if (isEditMode && student) {
-                // Update existing student
-                response = await studentService.updateStudent(
-                    student.id,
-                    payload,
-                );
+                // Update existing SQLite record
+                await updateStudentLocal(student.local_id, payload);
 
                 Alert.alert(
                     'Success',
-                    `${response.name} has been updated successfully.`,
+                    `${payload.name} has been updated locally.`,
                     [
                         {
                             text: 'OK',
@@ -109,12 +107,12 @@ const CreateStudent = ({ route, navigation }: Props) => {
                     ],
                 );
             } else {
-                // Create new student
-                response = await studentService.createStudent(payload);
+                // Insert new SQLite record
+                await insertStudent(payload);
 
                 Alert.alert(
                     'Success',
-                    `${response.name} has been created successfully.`,
+                    `${payload.name} has been saved locally.`,
                     [
                         {
                             text: 'OK',
@@ -123,7 +121,6 @@ const CreateStudent = ({ route, navigation }: Props) => {
                     ],
                 );
             }
-
         } catch (error: unknown) {
             const message =
                 error instanceof Error
@@ -132,33 +129,35 @@ const CreateStudent = ({ route, navigation }: Props) => {
 
             Alert.alert('Failed', message);
 
-            printError('Student submission error:', error);
+            printError('Local student submission error:', error);
         } finally {
             setLoading(false);
         }
     };
 
-    // Upload bulk student data
+    // Save bulk dummy data into SQLite
     const uploadBulkDataHandler = async () => {
+        if (loading) return;
+
         try {
             setLoading(true);
 
-            const response = await studentService.uploadBulkStudents(
-                studentDummyData,
-            );
+            for (const student of studentDummyData) {
+                await insertStudent(student);
+            }
 
-            printLogs('Bulk upload response:', response);
+            printLogs('Bulk students saved locally:', studentDummyData);
 
             Alert.alert(
                 'Success',
-                'Bulk student data uploaded successfully.',
+                'Bulk student data saved in local database.',
             );
         } catch (error) {
-            printError('Bulk upload error:', error);
+            printError('Local bulk insert error:', error);
 
             Alert.alert(
                 'Failed',
-                'Unable to upload bulk student data.',
+                'Unable to save bulk student data locally.',
             );
         } finally {
             setLoading(false);
@@ -173,7 +172,6 @@ const CreateStudent = ({ route, navigation }: Props) => {
                 contentContainerStyle={styles.container}
             >
                 <View style={styles.form}>
-
                     <CustomTextInput
                         placeholder="Student Name"
                         value={studentName}
@@ -215,7 +213,7 @@ const CreateStudent = ({ route, navigation }: Props) => {
                             loading
                                 ? isEditMode
                                     ? 'Updating Student...'
-                                    : 'Creating Student...'
+                                    : 'Saving Student...'
                                 : isEditMode
                                     ? 'Update Student'
                                     : 'Create Student'
@@ -225,11 +223,10 @@ const CreateStudent = ({ route, navigation }: Props) => {
 
                     {!isEditMode && (
                         <CustomBtn
-                            title="Upload Bulk Data"
+                            title="Save Bulk Data Locally"
                             onPress={uploadBulkDataHandler}
                         />
                     )}
-
                 </View>
             </ScrollView>
         </Screen>

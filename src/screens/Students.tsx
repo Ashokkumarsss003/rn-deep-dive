@@ -15,12 +15,14 @@ import studentService from '../services/studentService';
 import { Student } from '../api/type';
 import CustomBtn from '../components/CustomBtn';
 import { useAppNavigation } from '../hooks/useAppNavigation';
+import { useFocusEffect } from '@react-navigation/native';
+import { getAllStudents, StudentINLocalDB } from '../database/studentTable';
 
 const Students = () => {
 
     const navigation = useAppNavigation()
 
-    const [students, setStudents] = useState<Student[]>([]);
+    const [students, setStudents] = useState<StudentINLocalDB[]>([]);
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
     const [error, setError] = useState('');
@@ -38,7 +40,7 @@ const Students = () => {
 
             const response = await studentService.getStudents();
 
-            setStudents(response.data);
+            // setStudents(response.data);
         } catch (err: unknown) {
             const message =
                 err instanceof Error
@@ -52,23 +54,38 @@ const Students = () => {
             setRefreshing(false);
         }
     }, []);
+    const loadStudents = async () => {
+        try {
+            setLoading(true);
+
+            const data = await getAllStudents();
+
+            setStudents(data);
+        } catch (error) {
+            console.log('Load local students error:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
 
     // Fetch students when screen loads
-    useEffect(() => {
-        fetchStudents();
-    }, [fetchStudents]);
+    useFocusEffect(
+        useCallback(() => {
+            loadStudents();
+        }, [])
+    );
 
     // Pull to refresh
     const handleRefresh = () => {
-        fetchStudents(true);
+        // fetchStudents(true);
     };
 
-    const openStudentInEditMode = (student: Student) => {
-        navigation.navigate("CreateStudent", student)
+    const openStudentInEditMode = (student: StudentINLocalDB) => {
+        navigation.navigate("CreateStudent", {...student})
     }
 
     // Student card
-    const renderStudent = ({ item }: { item: Student }) => {
+    const renderStudent = ({ item }: { item: StudentINLocalDB }) => {
         return (
             <View style={styles.card}>
                 <View style={styles.cardHeader}>
@@ -83,7 +100,7 @@ const Students = () => {
                             {item.name}
                         </Text>
                         <Text style={styles.studentId}>
-                            Student ID: {item.id}
+                            Student ID: {item.local_id}
                         </Text>
                     </View>
                 </View>
@@ -136,7 +153,7 @@ const Students = () => {
                 <FlatList
                     data={students}
                     renderItem={renderStudent}
-                    keyExtractor={(item) => item.id.toString()}
+                    keyExtractor={(item) => item.local_id.toString()}
                     showsVerticalScrollIndicator={false}
                     contentContainerStyle={
                         students.length === 0
